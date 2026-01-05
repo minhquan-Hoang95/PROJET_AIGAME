@@ -14,6 +14,15 @@ public class TransparentAsRedMoveCommand extends AbstractMoveCommand {
         super(board, ruleController, currentPlayer, opponent, holeIndex);
     }
 
+    public TransparentAsRedMoveCommand(Board board,
+                                       RuleController ruleController,
+                                       Player currentPlayer,
+                                       Player opponent,
+                                       int holeIndex,
+                                       boolean silent) {
+        super(board, ruleController, currentPlayer, opponent, holeIndex, silent);
+    }
+
     @Override
     public boolean execute() {
         // Must own the hole
@@ -44,8 +53,10 @@ public class TransparentAsRedMoveCommand extends AbstractMoveCommand {
             lastIndex = redPattern.sow(board, currentPlayer, lastIndex, rSeeds, SeedColor.RED);
         }
 
-        System.out.printf("%s plays Transparent-as-RED from hole %d; last seed lands in hole %d.%n",
+        if (!silent) {
+            System.out.printf("%s plays Transparent-as-RED from hole %d; last seed lands in hole %d.%n",
                 currentPlayer.getName(), holeIndex + 1, lastIndex + 1);
+        }
 
         ruleController.applyCaptures(board, currentPlayer, lastIndex);
         ruleController.applyStarvation(board, currentPlayer, opponent);

@@ -52,7 +52,7 @@ public class Hole implements Cloneable {
         red = blue = transparent = 0;
     }
 
-    int getRed() { return red; }
-    int getBlue() { return blue; }
-    int getTransparent() { return transparent; }
+    public int getRed() { return red; }
+    public int getBlue() { return blue; }
+    public int getTransparent() { return transparent; }
 }

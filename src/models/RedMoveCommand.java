@@ -14,6 +14,15 @@ public class RedMoveCommand extends AbstractMoveCommand {
         super(board, ruleController, currentPlayer, opponent, holeIndex);
     }
 
+    public RedMoveCommand(Board board,
+                          RuleController ruleController,
+                          Player currentPlayer,
+                          Player opponent,
+                          int holeIndex,
+                          boolean silent) {
+        super(board, ruleController, currentPlayer, opponent, holeIndex, silent);
+    }
+
     @Override
     public boolean execute() {
         // 1. Check ownership
@@ -34,8 +43,10 @@ public class RedMoveCommand extends AbstractMoveCommand {
         SowStrategy strategy = new NormalSowStrategy();
         int lastIndex = strategy.sow(board, currentPlayer, holeIndex, seeds, SeedColor.RED);
 
-        System.out.printf("%s plays RED from hole %d (index %d), last seed lands in hole %d.%n",
+        if (!silent) {
+            System.out.printf("%s plays RED from hole %d (index %d), last seed lands in hole %d.%n",
                 currentPlayer.getName(), holeIndex + 1, holeIndex, lastIndex + 1);
+        }
 
         // 4. Apply rules
         ruleController.applyCaptures(board, currentPlayer, lastIndex);

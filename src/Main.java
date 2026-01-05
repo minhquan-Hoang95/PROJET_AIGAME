@@ -1,13 +1,12 @@
 
-import controllers.NormalSowStrategy;
+import controllers.Evaluator;
+import controllers.HumanPlayerController;
+import controllers.MinimaxPlayerController;
+import controllers.PhaseEvaluator;
+import controllers.PlayerController;
 import controllers.RuleController;
-import controllers.SowStrategy;
+import java.util.Scanner;
 import models.*;
-
-import java.util.List;
-import java.util.Scanner;
-
-import java.util.Scanner;
 
 public class Main {
 
@@ -22,6 +21,63 @@ public class Main {
 
         Scanner scanner = new Scanner(System.in);
 
+        // Choix du mode et configuration des joueurs (humain / IA).
+        System.out.println("Select mode:");
+        System.out.println("  1) Human vs AI");
+        System.out.println("  2) AI vs Human");
+        System.out.println("  3) AI vs AI");
+        System.out.println("  4) Human vs Human");
+        System.out.print("Mode (1-4, default=1): ");
+        String modeLine = scanner.nextLine();
+        int mode;
+        try {
+            mode = Integer.parseInt(modeLine.trim());
+        } catch (NumberFormatException e) {
+            mode = 1;
+        }
+        if (mode < 1 || mode > 4) {
+            mode = 1;
+        }
+
+        // On peut ajuster ici la profondeur max et la limite de temps (en ms)
+        int depthSimple = 3;
+        int depthStrong = 6;
+        long timeLimitMsSimple = 500;  // 0.5s
+        long timeLimitMsStrong = 1000; // 1s
+
+        // IA simple : heuristique "Evaluator" standard
+        Evaluator evaluatorSimple = new Evaluator();
+        // IA forte (par défaut pour l'évaluation) : heuristique par phases "BALANCED" (PhaseBalanced)
+        Evaluator evaluatorStrong = new PhaseEvaluator(PhaseEvaluator.PhaseProfile.BALANCED);
+
+        PlayerController human = new HumanPlayerController(scanner);
+        PlayerController aiSimple = new MinimaxPlayerController(evaluatorSimple, depthSimple, timeLimitMsSimple);
+        PlayerController aiStrong = new MinimaxPlayerController(evaluatorStrong, depthStrong, timeLimitMsStrong);
+
+        PlayerController[] controllers = new PlayerController[2];
+        switch (mode) {
+            case 1 -> { // Human vs AI (IA côté joueur 2)
+                controllers[0] = human;
+                controllers[1] = aiStrong;
+            }
+            case 2 -> { // AI vs Human (IA côté joueur 1)
+                controllers[0] = aiStrong;
+                controllers[1] = human;
+            }
+            case 3 -> { // AI vs AI (pour tester deux versions différentes)
+                controllers[0] = aiSimple;  // IA de base
+                controllers[1] = aiStrong;  // IA plus forte
+            }
+            case 4 -> { // Human vs Human
+                controllers[0] = human;
+                controllers[1] = human;
+            }
+            default -> {
+                controllers[0] = human;
+                controllers[1] = aiStrong;
+            }
+        }
+
         System.out.println("Mancala-like Game (full 2-player loop)");
         System.out.println("Moves: N R, N B, N TR, N TB   (e.g. 5R, 8B, 4TR, 7TB)");
         System.out.println("Player 1 owns odd holes (1,3,5,...,15)");
@@ -33,7 +89,6 @@ public class Main {
         // -------- main game loop --------
         while (true) {
             Player current = players[currentPlayerIndex];
-            Player opponent = players[1 - currentPlayerIndex];
 
             // show board & scores
             System.out.println();
@@ -57,15 +112,18 @@ public class Main {
                 break;
             }
 
-            // ask for a move
+            // ask controller (human or AI) for a move
             System.out.printf("%s, enter your move (e.g. 5R, 8B, 4TR, 7TB):%n", current.getName());
             System.out.print("> ");
-            String moveText = scanner.nextLine();
+
+            PlayerController controller = controllers[currentPlayerIndex];
+            String moveText = controller.chooseMove(board, players, currentPlayerIndex);
 
             if (moveText == null) {
-                System.out.println("Input ended. Exiting game.");
+                System.out.println("No move provided. Exiting game.");
                 break;
             }
+
             moveText = moveText.trim();
             if (moveText.isEmpty()) {
                 System.out.println("Empty move. Please type something.");

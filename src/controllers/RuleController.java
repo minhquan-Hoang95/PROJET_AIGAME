@@ -47,8 +47,7 @@ public class RuleController {
     /**
      * Returns true if the game is over, based on:
      * - any player has >= 49 captured seeds
-     * - both players have >= 40 captured seeds
-     * - remaining seeds on board < 10
+     * - remaining seeds on board < 10 (in that case, remaining seeds are ignored)
      */
     public boolean isGameOver(Board board, Player[] players) {
         int remaining = board.totalSeeds();
@@ -56,7 +55,6 @@ public class RuleController {
         int p2 = players[1].getCaptured();
 
         if (p1 >= 49 || p2 >= 49) return true;
-        if (p1 >= 40 && p2 >= 40) return true;
         if (remaining < 10) return true;
 
         return false;

@@ -14,6 +14,15 @@ public class BlueMoveCommand extends AbstractMoveCommand {
         super(board, ruleController, currentPlayer, opponent, holeIndex);
     }
 
+    public BlueMoveCommand(Board board,
+                           RuleController ruleController,
+                           Player currentPlayer,
+                           Player opponent,
+                           int holeIndex,
+                           boolean silent) {
+        super(board, ruleController, currentPlayer, opponent, holeIndex, silent);
+    }
+
     @Override
     public boolean execute() {
         if (!currentPlayer.ownsHoleIndex(holeIndex)) {
@@ -31,8 +40,10 @@ public class BlueMoveCommand extends AbstractMoveCommand {
         SowStrategy strategy = new OpponentOnlySowStrategy();
         int lastIndex = strategy.sow(board, currentPlayer, holeIndex, seeds, SeedColor.BLUE);
 
-        System.out.printf("%s plays BLUE from hole %d, last seed lands in hole %d.%n",
+        if (!silent) {
+            System.out.printf("%s plays BLUE from hole %d, last seed lands in hole %d.%n",
                 currentPlayer.getName(), holeIndex + 1, lastIndex + 1);
+        }
 
         ruleController.applyCaptures(board, currentPlayer, lastIndex);
         ruleController.applyStarvation(board, currentPlayer, opponent);
